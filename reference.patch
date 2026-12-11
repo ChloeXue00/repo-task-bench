@@ -1,0 +1,38 @@
+--- a/inventory.py
++++ b/inventory.py
+@@ -1,2 +1,6 @@
++def select_below(items, threshold=None):
++    return [item for item in items if threshold is None or item[1] < threshold]
++
++
+ def format_rows(items):
+     return [f"{sku}\t{quantity}" for sku, quantity in items]
+--- a/inventory_cli.py
++++ b/inventory_cli.py
+@@ -2,16 +2,24 @@
+ import csv
+ from pathlib import Path
+ 
+-from inventory import format_rows
++from inventory import format_rows, select_below
++
++
++def positive_or_zero(value):
++    quantity = int(value)
++    if quantity < 0:
++        raise argparse.ArgumentTypeError("threshold must be non-negative")
++    return quantity
+ 
+ 
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description="List inventory")
+     parser.add_argument("catalog", type=Path)
++    parser.add_argument("--below", type=positive_or_zero)
+     args = parser.parse_args(argv)
+     with args.catalog.open(newline="", encoding="utf-8") as catalog:
+         items = [(row["sku"], int(row["quantity"])) for row in csv.DictReader(catalog)]
+-    for row in format_rows(items):
++    for row in format_rows(select_below(items, args.below)):
+         print(row)
+ 
+ 

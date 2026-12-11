@@ -1,0 +1,4 @@
+为库存 CLI 增加可选参数 --below N，并在 inventory.py 实现 select_below(items, threshold=None)。
+省略参数时输出所有记录。传入非负整数 N 时，仅输出数量严格小于 N 的记录。
+保留输入顺序和原有输出格式。0 是合法阈值。负数或非整数参数应返回参数错误。
+库存数据的 quantity 始终为非负整数。请只修改 inventory.py 和 inventory_cli.py。
